@@ -2,6 +2,7 @@ import puppeteer from "puppeteer";
 import { forwardConsole, logRequests } from "./util-puppeteer";
 import { DataEntity, PostData } from "./PostDataInterface";
 import { Comments } from "./Comments";
+import { connect } from "puppeteer-real-browser";
 
 export class GetPatreonPosts {
     private browser?: puppeteer.Browser;
@@ -26,7 +27,15 @@ export class GetPatreonPosts {
 
     private async ensureBrowser(): Promise<puppeteer.Browser> {
         if (!this.browser) {
-            this.browser = await puppeteer.launch({ userDataDir: "./user_data", headless: false });
+            const { browser } = await connect({
+                headless: false,
+                args: ["--user-data-dir=./user_data"],
+                customConfig: {},
+                turnstile: true,
+                connectOption: {},
+                disableXvfb: false,
+            });
+            this.browser = browser;
         }
         return this.browser;
     }
@@ -46,7 +55,9 @@ export class GetPatreonPosts {
     }
 
     public async loadCookies(): Promise<puppeteer.Protocol.Network.Cookie[]> {
-        return await (await this.loadPage()).cookies("https://patreon.com");
+        const client = await (await this.loadPage()).target().createCDPSession();
+        const cookies = (await client.send("Network.getAllCookies")).cookies;
+        return cookies;
     }
 
     public async loadAllPosts(): Promise<DataEntity[]> {

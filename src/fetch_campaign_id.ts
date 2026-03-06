@@ -1,24 +1,24 @@
 import puppeteer from "puppeteer";
 import { format, Url, parse } from "url";
+import { connect } from "puppeteer-real-browser";
 
 async function getCampaignId(url: Url) {
     console.log("Looking for campaign_id...");
-    let browser: puppeteer.Browser;
+    const { browser, page } = await connect({
+        headless: false,
+        args: ["--user-data-dir=./user_data"],
+        customConfig: {},
+        turnstile: true,
+        connectOption: {},
+        disableXvfb: false,
+    });
     try {
-        browser = await puppeteer.launch({ userDataDir: "./user_data", headless: false });
-        const page = await browser.newPage();
         await page.goto(format(url));
 
-        const creator = await page
-            .waitForFunction("window.patreon && window.patreon.bootstrap && window.patreon.bootstrap.creator", {
-                timeout: 10000,
-            })
-            .then((data) => data.jsonValue() as any);
-        const campaignUrl = creator.data.attributes.url;
-        const name = creator.data.attributes.name;
-        const campaignId = creator.data.id;
-
-        console.log(`The campaign_id of ${campaignUrl} (${name}) is ${campaignId}`);
+        await page.waitForSelector('img[data-tag="avatar"]');
+        const src = await page.$eval('img[data-tag="avatar"]', (img) => img.src);
+        const campaignId = src.toString().split("campaign/")[1].split("/")[0];
+        console.log(`The campaign_id for ${url.href} is ${campaignId}`);
     } finally {
         try {
             browser!.close();
