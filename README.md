@@ -6,7 +6,6 @@ It uses headless chrome via puppeteer and not the official Patreon API.
 
 See https://robert.kra.hn/posts/2019-11-29_patreon-scraper/ for more details.
 
-
 ## Prerequisites & setup
 
 This has only been tested on macOS. It might work on Linux. It'll rather not work on Windows.
@@ -20,7 +19,6 @@ git clone https://github.com/rksm/patreon-scraper
 cd patreon-scraper
 npm i
 ```
-
 
 ## Usage
 
@@ -42,9 +40,10 @@ npx ts-node src/open_browser.ts --check-cookies
 
 This should print cookie data that has the `"name"` `"session_id"`.
 
-### Step 3: Figure out the `campaign id` if the creator you want to download 
+### Step 3: Figure out the `campaign id` if the creator you want to download
 
 Use the base URL of the creator, e.g. for "darknetdiaries" run
+
 ```shell
 npx ts-node src/fetch_campaign_id https://www.patreon.com/darknetdiaries/
 ```
@@ -66,7 +65,6 @@ npx ts-node ./src/fetch_data.ts --campaign_id 1682532 --data_dir darknetdiaries_
 
 This creates a directory `darknetdiaries_data` and puts the raw posts as a json file in there.
 
-
 ### Step 5: Render the data (optional)
 
 You can render the json data into a html page, for "darknetdiaries" run:
@@ -74,4 +72,3 @@ You can render the json data into a html page, for "darknetdiaries" run:
 ```shell
 npx ts-node ./src/render_data.ts  --campaign_id 1682532 --data_dir darknetdiaries_data --patreon_url https://www.patreon.com/darknetdiaries/
 ```
-
