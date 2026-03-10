@@ -5,7 +5,13 @@
     "description": "patreon scrapter using chrome headless / puppeteer",
     "main": "index.js",
     "scripts": {
-        "test": "echo \"Error: no test specified\" && exit 1"
+        "test": "echo \"Error: no test specified\" && exit 1",
+        "login": "ts-node src/open_browser.ts",
+        "check-cookies": "ts-node src/open_browser.ts --check-cookies",
+        "fetch-campaign-id": "ts-node src/fetch_campaign_id.ts",
+        "fetch-data": "ts-node src/fetch_data.ts --campaign_id 5395555 --data_dir jordanshanks_data --patreon_url https://www.patreon.com/c/jordanshanks/",
+        "render-data": "ts-node src/render_data.ts --campaign_id 5395555 --data_dir jordanshanks_data --patreon_url https://www.patreon.com/c/jordanshanks/",
+        "start": "ts-node src/index.ts"
     },
     "author": "",
     "license": "UNLICENSED",
